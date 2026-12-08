@@ -47,9 +47,10 @@ RUN apk add --no-cache openssl
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
 # Somente deps de producao do pacote api (reduz superficie de CVEs e tempo de build)
-COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
+# (repo nao versiona pnpm-lock.yaml — install sem --frozen-lockfile, como no builder)
+COPY pnpm-workspace.yaml package.json .npmrc ./
 COPY apps/api/package.json ./apps/api/
-RUN pnpm install --prod --frozen-lockfile --filter @pet360/api
+RUN pnpm install --prod --filter @pet360/api
 
 # Copy built application
 COPY --from=builder /app/apps/api/dist ./dist
