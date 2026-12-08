@@ -58,6 +58,10 @@ WORKDIR /app
 # OpenSSL para o Prisma + corrige CVEs de OS (musl/busybox/zlib)
 RUN apk add --no-cache openssl && apk upgrade --no-cache
 
+# Remove toolchain npm/corepack da imagem final (app roda so `node dist/main`)
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack
+
 COPY --from=prod-deps /app/node_modules ./node_modules
 COPY --from=builder /app/apps/api/dist ./dist
 COPY --from=builder /app/apps/api/package.json ./
