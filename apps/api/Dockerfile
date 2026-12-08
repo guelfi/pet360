@@ -35,7 +35,7 @@ RUN /app/node_modules/.bin/prisma generate
 WORKDIR /app/apps/api
 RUN /app/node_modules/.bin/nest build
 
-# Production stage
+# Production stage — instala somente deps de producao (sem devDeps do workspace)
 FROM node:20-alpine AS production
 
 WORKDIR /app
@@ -46,11 +46,18 @@ RUN apk add --no-cache openssl
 # Install pnpm
 RUN corepack enable && corepack prepare pnpm@latest --activate
 
+# Somente deps de producao do pacote api (reduz superficie de CVEs e tempo de build)
+COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
+COPY apps/api/package.json ./apps/api/
+RUN pnpm install --prod --frozen-lockfile --filter @pet360/api
+
 # Copy built application
 COPY --from=builder /app/apps/api/dist ./dist
 COPY --from=builder /app/apps/api/package.json ./
 COPY --from=builder /app/apps/api/prisma ./prisma
-COPY --from=builder /app/node_modules ./node_modules
+
+# Regenera o client Prisma dentro dos node_modules podados
+RUN ./node_modules/.bin/prisma generate --schema=./prisma/schema.prisma
 
 # Set environment
 ENV NODE_ENV=production
