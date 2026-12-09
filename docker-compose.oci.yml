@@ -5,7 +5,9 @@
 # por dominio (ou subpath configuravel), alcancando os containers pelo
 # nome via rede Docker). Sem nginx proprio, sem bind de porta no host.
 #
-# Uso: docker compose -f docker-compose.oci.yml up -d --build
+# api/web SEM build local: imagens fixadas por digest via release.env
+# (IMAGE_API / IMAGE_WEB) — deploy exclusivo via oci-deploy-wrapper.
+# postgres/redis permanecem como referencia (deploy exclui via --no-deps).
 
 services:
   postgres:
@@ -41,9 +43,7 @@ services:
       - pet360-network
 
   api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
+    image: ${IMAGE_API:?digest obrigatorio}
     container_name: pet360-api
     restart: always
     environment:
@@ -76,13 +76,7 @@ services:
       - evolution-shared
 
   web:
-    build:
-      context: .
-      dockerfile: apps/web/Dockerfile
-      args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-https://petz360.com.br}
-        NEXT_BASE_PATH: ${NEXT_BASE_PATH:-}
-        API_INTERNAL_URL: http://pet360-api:3001
+    image: ${IMAGE_WEB:?digest obrigatorio}
     container_name: pet360-web
     restart: always
     environment:

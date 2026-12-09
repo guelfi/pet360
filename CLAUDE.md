@@ -6,7 +6,7 @@
   apos o CI passar em `main`, ou manualmente via `workflow_dispatch` (exige confirmacao explicita).
 - **Nunca fazer deploy manual direto por SSH fora do workflow, e nunca pular a confirmacao do
   usuario** — deploy em producao sempre passa por aprovacao explicita, mesmo que o CI esteja verde.
-- **Host**: OCI compartilhada (129.153.86.168), mesma infraestrutura do Unisystem/HealthCore/etc.
+- **Host**: OCI compartilhada (<OCI_HOST>), mesma infraestrutura do Unisystem/HealthCore/etc.
 - **Diretorio no servidor**: /var/www/pet360
 - **Roteamento**: nginx-proxy compartilhado, subpaths /pet360/ (web) e /pet360-api/ (api)
 - Compose de producao: `docker-compose.oci.yml` (sem nginx proprio, sem bind de porta no host —

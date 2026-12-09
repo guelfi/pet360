@@ -40,6 +40,11 @@ FROM node:20-alpine AS production
 
 WORKDIR /app
 
+# Remove toolchain npm/corepack da imagem final (app roda so `node server.js`)
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+    && apk upgrade --no-cache
+
 # Copy standalone build (monorepo structure)
 COPY --from=builder /app/apps/web/.next/standalone ./
 COPY --from=builder /app/apps/web/.next/static ./apps/web/.next/static

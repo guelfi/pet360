@@ -7,6 +7,9 @@ on:
         description: 'Digite YES para confirmar o deploy na OCI'
         required: true
         default: ''
+  # workflow_run desativado na Onda 5.3 (migrado para deploy-oci-v2.yml).
+  # Mantido apenas workflow_dispatch como fallback manual.
+
 
 concurrency:
   group: deploy-oci-pet360
