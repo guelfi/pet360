@@ -41,7 +41,10 @@ FROM node:20-alpine AS production
 WORKDIR /app
 
 # Remove toolchain npm/corepack da imagem final (app roda so `node server.js`)
-RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+# Mude APK_REFRESH para forçar novo apk upgrade quando o cache de build segurar pacotes vulneráveis
+ARG APK_REFRESH=2026-12-21
+RUN echo "apk refresh: ${APK_REFRESH}" \
+    && rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
     /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
     && apk upgrade --no-cache
 
